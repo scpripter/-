@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест для самой лучшей мамы 💖</title>
+    <!-- Подключаем Tailwind CSS для адаптивного дизайна -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Базовые стили и шрифт */
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Тёплый пастельный розово-золотой фон */
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #f6d365 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Анимация подпрыгивания эмодзи */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.05); }
+        }
+        .animate-emoji {
+            display: inline-block;
+            animation: gentleBounce 2.2s ease-in-out infinite;
+        }
+
+        /* Анимация лёгкой тряски карточки при нажатии "Нет" */
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-6px) rotate(-1.5deg); }
+            40% { transform: translateX(6px) rotate(1.5deg); }
+            60% { transform: translateX(-4px) rotate(-1deg); }
+            80% { transform: translateX(4px) rotate(1deg); }
+        }
+        .shake {
+            animation: cardShake 0.35s ease-in-out;
+        }
+
+        /* Анимация всплывающих сердечек */
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(105vh) scale(0.5) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-15vh) scale(1.4) rotate(25deg);
+                opacity: 0;
+            }
+        }
+        .floating-heart {
+            position: fixed;
+            top: 0;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatHeart linear forwards;
+        }
+
+        /* Плавные переходы для кнопок */
+        #yesBtn {
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #noBtn {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Контейнер для летающих сердечек -->
+    <div id="heartsContainer" aria-hidden="true"></div>
+
+    <!-- Основная карточка с вопросами -->
+    <main id="quizCard" class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-pink-500/25 w-full max-w-md p-6 sm:p-9 text-center relative transition-all duration-300 border border-white">
+        
+        <!-- Шкала прогресса -->
+        <div class="w-full bg-pink-100 rounded-full h-2.5 mb-5 overflow-hidden p-0.5">
+            <div id="progressBar" class="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 h-full rounded-full transition-all duration-300" style="width: 5%"></div>
+        </div>
+
+        <!-- Бейдж номера вопроса -->
+        <div class="mb-4">
+            <span id="stepBadge" class="inline-block bg-pink-100 text-pink-600 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full tracking-wide">
+                Вопрос 1 из 20
+            </span>
+        </div>
+
+        <!-- Главный эмодзи вопроса -->
+        <div class="my-3">
+            <span id="questionEmoji" class="text-6xl sm:text-7xl animate-emoji">👑</span>
+        </div>
+
+        <!-- Текст вопроса -->
+        <h1 id="questionText" class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-tight mb-3">
+            Вы самая лучшая мама на свете?
+        </h1>
+
+        <!-- Подзаголовок-подсказка -->
+        <p id="questionSubtitle" class="text-slate-500 text-sm sm:text-base mb-8 leading-relaxed">
+            Отвечайте честно, система всё проверяет!
+        </p>
+
+        <!-- Блок кнопок -->
+        <div class="flex flex-col items-center justify-center gap-3.5 w-full">
+            <button id="yesBtn" type="button"
+                class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold rounded-2xl shadow-lg shadow-rose-500/35 active:scale-95 cursor-pointer py-4 px-6 text-lg">
+                Да! 💖
+            </button>
+            <button id="noBtn" type="button"
+                class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-2xl active:scale-95 cursor-pointer py-3.5 px-5 text-base">
+                Нет
+            </button>
+        </div>
+    </main>
+
+    <!-- Финальная карточка-сертификат -->
+    <section id="resultCard" class="hidden bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-amber-500/25 w-full max-w-md p-7 sm:p-10 text-center relative border-2 border-amber-200">
+        
+        <div class="mb-3">
+            <span class="inline-block bg-amber-100 text-amber-700 font-extrabold text-xs uppercase tracking-widest px-4 py-1.5 rounded-full">
+                Официальный сертификат
+            </span>
+        </div>
+
+        <div class="my-4">
+            <span class="text-6xl sm:text-7xl animate-emoji">🏆💖🎉</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 leading-tight mb-4">
+            Результат теста: 1000% ЛУЧШАЯ МАМА!
+        </h2>
+
+        <div class="bg-gradient-to-br from-pink-50 to-amber-50 rounded-2xl p-5 mb-7 border border-pink-100">
+            <p class="text-slate-700 text-base sm:text-lg font-medium leading-relaxed">
+                Система проверила все ответы. Никаких сомнений: ты самая добрая, заботливая и лучшая мама во всей Вселенной! Люблю тебя! ❤️
+            </p>
+        </div>
+
+        <button id="restartBtn" type="button"
+            class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-2xl shadow-lg shadow-rose-500/30 active:scale-95 cursor-pointer py-4 px-6 text-lg transition-transform">
+            Пройти ещё раз 🔄
+        </button>
+    </section>
+
+    <script>
+        // Массив из 20 смешных, тёплых и остроумных вопросов для мамы
+        const questions = [
+            {
+                emoji: "👑",
+                text: "Вы самая лучшая мама на свете?",
+                subtitle: "Отвечайте честно, система всё проверяет!",
+                yesLabel: "Да, конечно! 💖",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🥰",
+                text: "Вы любите своего ребёнка больше всех во Вселенной?",
+                subtitle: "Подсказка: правильный ответ здесь только один :)",
+                yesLabel: "Да, очень сильно! ❤️",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🍲",
+                text: "Ваша еда вкуснее, чем в любом ресторане мира?",
+                subtitle: "Даже мишленовские шеф-повара нервно курят в сторонке!",
+                yesLabel: "Да, естественно! 😋",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🔍",
+                text: "Вы умеете находить потерянные вещи за 3 секунды?",
+                subtitle: "Даже если до этого их искали всей семьёй два часа!",
+                yesLabel: "Да, это моя суперсила! 🦸‍♀️",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🔮",
+                text: "Вы всегда заранее чувствуете, если я забыл(а) надеть шапку?",
+                subtitle: "Мамин радар работает без перебоев на любом расстоянии!",
+                yesLabel: "Да, я всё вижу! 👀",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "💬",
+                text: "Фраза «Вот вырастешь — поймёшь» была на 100% правдой?",
+                subtitle: "Признаёмся честно, мамина мудрость всегда побеждает!",
+                yesLabel: "Да, я же говорила! 😌",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🤗",
+                text: "Ваши объятия лечат лучше любых таблеток и витаминов?",
+                subtitle: "Научно доказанный факт!",
+                yesLabel: "Да, 100% эффект! 💕",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "📱",
+                text: "Вы иногда пишете «ОК» или ставите 👍 с максимально серьёзным видом?",
+                subtitle: "Классика маминых сообщений в мессенджерах!",
+                yesLabel: "Да, бывало! 😅",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🧹",
+                text: "Перед приходом гостей вы устраиваете генеральную уборку уровня «Ревизорро»?",
+                subtitle: "Чтобы ни одной пылинки не осталось!",
+                yesLabel: "Да, святое дело! ✨",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🧣",
+                text: "Вы верите, что сквозняк — главный враг человечества?",
+                subtitle: "«Закрой окно, продует!» — золотой фонд цитат!",
+                yesLabel: "Да, береги здоровье! 🌬️",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🍰",
+                text: "Когда вы говорите «Я чуть-чуть приготовила», на столе появляется банкет на 15 человек?",
+                subtitle: "Голодным от мамы ещё никто не уходил!",
+                yesLabel: "Да, кушай на здоровье! 🥗",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🧠",
+                text: "Вы помните все дни рождения, номера телефонов и даже где лежат старые документы?",
+                subtitle: "Память мощнее любого суперкомпьютера!",
+                yesLabel: "Да, всё под контролем! 📋",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🌟",
+                text: "Вы согласны, что у вас получился самый замечательный ребёнок?",
+                subtitle: "Осторожно, детектор лжи уже включён!",
+                yesLabel: "Да, самый лучший! 😍",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "☀️",
+                text: "Ваша улыбка способна разогнать даже самые хмурые тучи?",
+                subtitle: "Даже в самый пасмурный понедельник!",
+                yesLabel: "Да, сияю! ✨",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🕵️‍♀️",
+                text: "Вы мгновенно определяете по голосу в телефоне, что я устал(а) или не поел(а)?",
+                subtitle: "Никакая актёрская игра не сработает!",
+                yesLabel: "Да, меня не обманешь! 🎯",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🛍️",
+                text: "У вас дома есть легендарный «пакет с пакетами»?",
+                subtitle: "Главный стратегический запас любой уважающей себя семьи!",
+                yesLabel: "Да, конечно есть! 😂",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "💐",
+                text: "Вы заслуживаете миллион цветов, комплиментов и обнимашек каждый день?",
+                subtitle: "Не только по праздникам, а вообще всегда!",
+                yesLabel: "Да, заслуживаю! 🌷",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "❤️‍🔥",
+                text: "Ваше сердце настолько большое, что в нём хватает тепла для всех близких?",
+                subtitle: "Самое доброе сердце на планете!",
+                yesLabel: "Да, для всех хватит! 💖",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🚀",
+                text: "Если бы выдавали Нобелевскую премию за терпение и заботу, она была бы вашей?",
+                subtitle: "Единогласным решением жюри!",
+                yesLabel: "Да, без вариантов! 🥇",
+                noLabel: "Нет"
+            },
+            {
+                emoji: "🎁",
+                text: "Подтверждаете пожизненное звание «Супер-мама Вселенной»?",
+                subtitle: "Финальный 20-й вопрос перед выдачей сертификата!",
+                yesLabel: "Да, подтверждаю! 🏆",
+                noLabel: "Нет"
+            }
+        ];
+
+        // Фразы-подвохи при нажатии на кнопку "Нет"
+        const trickyNoPhrases = [
+            "Вы уверены? 🤔",
+            "Точно-точно уверены?! 😳",
+            "Подумайте ещё раз! 🥺",
+            "Ошибка! Нажмите «Да»! 🚨",
+            "Эта кнопка сломалась, жмите «Да»! 😂",
+            "Даже не пытайтесь, вы лучшая! 💖",
+            "Система не принимает ответ «Нет»! 🙈",
+            "Ну пожалуйста, нажмите «Да»! 🙏",
+            "Кнопка «Нет» ушла в отпуск! 🏖️",
+            "Неверный клик, попробуйте розовую кнопку! ✨"
+        ];
+
+        // Состояние теста
+        let currentStep = 0;
+        let noClickCount = 0;
+
+        // Элементы DOM
+        const quizCard = document.getElementById('quizCard');
+        const resultCard = document.getElementById('resultCard');
+        const progressBar = document.getElementById('progressBar');
+        const stepBadge = document.getElementById('stepBadge');
+        const questionEmoji = document.getElementById('questionEmoji');
+        const questionText = document.getElementById('questionText');
+        const questionSubtitle = document.getElementById('questionSubtitle');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const heartsContainer = document.getElementById('heartsContainer');
+
+        // Обновление шкалы прогресса
+        function updateProgressBar() {
+            const percent = Math.round(((currentStep + 1) / questions.length) * 100);
+            progressBar.style.width = `${percent}%`;
+        }
+
+        // Загрузка текущего вопроса
+        function renderQuestion() {
+            noClickCount = 0;
+            const current = questions[currentStep];
+
+            stepBadge.textContent = `Вопрос ${currentStep + 1} из ${questions.length}`;
+            questionEmoji.textContent = current.emoji;
+            questionText.textContent = current.text;
+            questionSubtitle.textContent = current.subtitle;
+            yesBtn.textContent = current.yesLabel;
+            noBtn.textContent = current.noLabel;
+
+            // Сброс размеров и стилей кнопок к исходным
+            yesBtn.style.fontSize = '1.125rem';
+            yesBtn.style.paddingTop = '1rem';
+            yesBtn.style.paddingBottom = '1rem';
+
+            noBtn.style.fontSize = '1rem';
+            noBtn.style.transform = 'scale(1)';
+            noBtn.style.opacity = '1';
+
+            updateProgressBar();
+        }
+
+        // Обработка нажатия на "Нет" (подвох)
+        function onNoClick() {
+            // Меняем текст кнопки "Нет" по очереди
+            const phrase = trickyNoPhrases[noClickCount % trickyNoPhrases.length];
+            noBtn.textContent = phrase;
+            noClickCount++;
+
+            // Увеличиваем кнопку "Да!" с каждым нажатием
+            const newFontSize = Math.min(18 + noClickCount * 4, 42);
+            const newPaddingY = Math.min(16 + noClickCount * 4, 38);
+            yesBtn.style.fontSize = `${newFontSize}px`;
+            yesBtn.style.paddingTop = `${newPaddingY}px`;
+            yesBtn.style.paddingBottom = `${newPaddingY}px`;
+
+            // Слегка уменьшаем кнопку "Нет"
+            const noScale = Math.max(1 - noClickCount * 0.06, 0.65);
+            noBtn.style.transform = `scale(${noScale})`;
+
+            // Лёгкая тряска карточки
+            quizCard.classList.remove('shake');
+            void quizCard.offsetWidth; // Перезапуск CSS-анимации
+            quizCard.classList.add('shake');
+        }
+
+        // Обработка нажатия на "Да!"
+        function onYesClick() {
+            spawnHearts(14);
+            currentStep++;
+
+            if (currentStep < questions.length) {
+                renderQuestion();
+            } else {
+                // Показываем финальный сертификат
+                quizCard.classList.add('hidden');
+                resultCard.classList.remove('hidden');
+
+                // Праздничный салют из сердечек
+                for (let i = 0; i < 4; i++) {
+                    setTimeout(() => spawnHearts(15), i * 350);
+                }
+            }
+        }
+
+        // Запуск салюта из всплывающих сердечек
+        function spawnHearts(count = 12) {
+            const symbols = ['💖', '❤️', '🌸', '✨', '👑', '🥰', '💐'];
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart';
+                heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+                // Случайная позиция по горизонтали, размер и длительность полёта
+                heart.style.left = `${Math.random() * 94 + 2}vw`;
+                heart.style.fontSize = `${Math.floor(Math.random() * 18) + 20}px`;
+                const duration = (Math.random() * 1.8 + 2.2).toFixed(2);
+                heart.style.animationDuration = `${duration}s`;
+
+                heartsContainer.appendChild(heart);
+                setTimeout(() => heart.remove(), duration * 1000 + 100);
+            }
+        }
+
+        // Перезапуск теста
+        function restartQuiz() {
+            currentStep = 0;
+            resultCard.classList.add('hidden');
+            quizCard.classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // Назначаем обработчики событий
+        noBtn.addEventListener('click', onNoClick);
+        yesBtn.addEventListener('click', onYesClick);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Инициализация первого вопроса при загрузке страницы
+        window.addEventListener('DOMContentLoaded', renderQuestion);
+    </script>
+</body>
+</html>
